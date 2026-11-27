@@ -29,6 +29,8 @@ else
 }
 
 
+Console.WriteLine("Digite o ID do cliente que deseja deletar:");    
+
 
 Pedido pedido = new Pedido
 {
