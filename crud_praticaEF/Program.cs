@@ -2,6 +2,7 @@
 using crud_praticaEF.Data;
 using crud_praticaEF.Models;
 using crud_praticaEF.Repositories;
+using Microsoft.EntityFrameworkCore.Update.Internal;
 
 Console.WriteLine("Hello world");
 
@@ -28,7 +29,7 @@ else
     Console.WriteLine("Nenhum cliente cadastrado.");
 }
 
-
+mvwrp[msfl];vm
 Console.WriteLine("Digite o ID do cliente que deseja deletar:");    
 
 
@@ -40,7 +41,7 @@ Pedido pedido = new Pedido
 };
 
 PedidosRepository pedidosRepository = new PedidosRepository(new AppDbContext());
-
+RowForeignKeyValueFactoryFactory;
 pedidosRepository.CadastrarPedido(pedido);
 
 
