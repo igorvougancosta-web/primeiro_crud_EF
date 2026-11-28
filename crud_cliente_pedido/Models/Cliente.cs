@@ -9,6 +9,7 @@ namespace crud_cliente_pedido.Models
     public class Cliente
     {
         public int Id { get; set; }
+        //models
 
         public string? Nome { get; set; }
 
