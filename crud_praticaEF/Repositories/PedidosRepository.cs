@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using crud_praticaEF.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace crud_praticaEF.Repositories
 {
@@ -18,15 +19,31 @@ namespace crud_praticaEF.Repositories
 
         public void CadastrarPedido(Pedido pedido)
         {
-            _context.Add(pedido);
+
+            _context.Pedidos.Add(pedido);
             _context.SaveChanges();
         }
 
 
-        public List<Pedido> pedidos()
+        public async Task<List<Pedido>> Pedidos()
         {
-            return _context.Pedidos.ToList(); 
+           var pedidos = await _context.Pedidos
+                .AsNoTracking()
+                .Include(p => p.iteamPedidos)
+                .ThenInclude(item=> item.Produto)
+                .ToListAsync();
+            
+            return pedidos;
+                
         }
+
+        public async Task <Pedido?> ObterPedidopoId(int id)
+        {
+            Pedido? pedidos = await  _context.Pedidos.FirstOrDefaultAsync(x => x.Id == id);
+            return  pedidos;
+        }
+
+
 
     }
 }

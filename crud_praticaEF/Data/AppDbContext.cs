@@ -12,9 +12,10 @@ namespace crud_praticaEF.Data
     {
 
         public DbSet<Cliente> Clientes {  get; set; }
-
      
         public DbSet<Pedido> Pedidos { get; set; }
+
+        public DbSet<IteamPedido> iteamPedidos { get; set; }
 
 
 
@@ -34,8 +35,18 @@ namespace crud_praticaEF.Data
         {
             modelBuilder.Entity<Pedido>()
                   .Property(p => p.Valor)
-                  .HasPrecision(10, 2); 
+                  .HasPrecision(10, 2);
 
+
+            modelBuilder.Entity<Cliente>()
+                .HasIndex(c => c.Email)
+                .IsUnique();
+
+            modelBuilder.Entity<Pedido>()
+                .Property(p => p.status)
+                .HasConversion<string>()
+                .HasMaxLength(12)
+                .IsRequired();
         }
     }
 }

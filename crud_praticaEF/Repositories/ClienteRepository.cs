@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 using crud_praticaEF.Models;
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+using Microsoft.EntityFrameworkCore;
+using System.Reflection.Metadata.Ecma335;
+using System.ComponentModel;
 
 
 namespace crud_praticaEF.Repositories
@@ -21,53 +24,79 @@ namespace crud_praticaEF.Repositories
             _context = context; 
         }
 
-        public void  BuscarclienteporId(int id)
+        public async Task<Cliente?> BuscarclienteporId(int id)
         
         {
            
-          var clientes = _context.Clientes.FirstOrDefault(x => x.ID == id);
+           Cliente? cliente = await _context.Clientes.FirstOrDefaultAsync(x => x.ID == id);
 
-            if (clientes == null)
+            if (cliente == null)
             {
                 Console.WriteLine("Cliente Não encontrado");
             }
             else
             {
-                Console.WriteLine($"{clientes.ID} , {clientes.Nome}");
+                Console.WriteLine($"{cliente.ID} , {cliente.Nome}");
 
             }
-
+            return cliente; 
 
 
         }
 
-        public void CadastrarCliente(Cliente cliente)
+        public async Task CadastrarCliente(Cliente cliente)
         {
-            _context.Add(cliente);
+            await _context.AddAsync(cliente);
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
         }
 
-
-        public void ListarClientes()
+        public async Task TestarChangeTrackerAsync()
         {
-            var clientes = _context.Clientes.ToList();
+            var cliente = await _context.Clientes
+                .FirstOrDefaultAsync(c => c.ID == 1);
+
+            Console.WriteLine(_context.Entry(cliente!).State);
+
+            cliente!.Nome = "Carlos";
+
+            Console.WriteLine(_context.Entry(cliente).State);
+        }
+
+       
+
+
+        public async Task ListarClientesAsync()
+        {
+            var clientes = await _context.Clientes
+                .AsNoTracking()
+                .Include(p => p.Pedidos)
+                .ToListAsync();
 
             foreach (var cliente in clientes) 
             {
 
                 Console.WriteLine($"{cliente.ID}, {cliente.Nome}");
+
+                foreach (var pedidos in cliente.Pedidos)
+                {
+                    Console.WriteLine($"Pedios - Id : {pedidos.Id}, Nome : {pedidos.Nome}, Valor ; {pedidos.Valor} ");
+                }
+
+                
                 
             }
+
+         
         }
 
      
 
-        public bool DeletarCliente(int id)
+        public async  Task<bool> DeletarCliente(int id)
         {
 
-            Cliente? cliente = _context.Clientes.FirstOrDefault(c => c.ID == id);
+            Cliente? cliente = await _context.Clientes.FirstOrDefaultAsync(c => c.ID == id);
 
             if (cliente == null)
             {
@@ -77,8 +106,8 @@ namespace crud_praticaEF.Repositories
             else
             {
 
-                _context.Clientes.Remove(cliente);
-                _context.SaveChanges();
+               _context.Clientes.Remove(cliente);
+                await _context.SaveChangesAsync();
            
             }
             return true;
@@ -96,9 +125,9 @@ namespace crud_praticaEF.Repositories
 
    
 
-        public bool AtualizarCliente(int id , string novonome) 
+        public async Task<bool> AtualizarCliente(int id , string novonome) 
         {
-            Cliente? cliente = _context.Clientes.FirstOrDefault(c => c.ID == id);
+            Cliente? cliente = await  _context.Clientes.FirstAsync(c => c.ID == id);
 
             if (cliente == null)
             {
@@ -106,7 +135,7 @@ namespace crud_praticaEF.Repositories
             }
             cliente.Nome = novonome;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             return true;
         
